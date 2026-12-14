@@ -1,0 +1,16 @@
+{
+  "item.colonymarriage.engagement_ring": "Anneau de fiançailles",
+  "item.colonymarriage.wedding_ring": "Alliance",
+  "colonymarriage.engaged": "%s est maintenant ta fiancée !",
+  "colonymarriage.married": "%s est maintenant ta femme !",
+  "colonymarriage.already_engaged": "Tu es fiancé avec %s.",
+  "colonymarriage.already_married": "Tu es marié avec %s.",
+  "colonymarriage.taken": "%s est déjà prise.",
+  "colonymarriage.not_your_fiancee": "Offre d'abord un anneau de fiançailles à %s.",
+  "colonymarriage.child": "%s est une enfant.",
+  "colonymarriage.not_female": "Les anneaux sont réservés aux colons femmes.",
+  "colonymarriage.not_your_colony": "%s n'est pas dans une colonie que tu gères.",
+  "colonymarriage.single": "Tu es célibataire.",
+  "colonymarriage.broke_up": "Tu as rompu avec %s.",
+  "colonymarriage.died": "%s est morte. Tu es de nouveau célibataire."
+}

@@ -1,0 +1,16 @@
+{
+  "item.colonymarriage.engagement_ring": "Engagement Ring",
+  "item.colonymarriage.wedding_ring": "Wedding Ring",
+  "colonymarriage.engaged": "%s is now your fiancée!",
+  "colonymarriage.married": "%s is now your wife!",
+  "colonymarriage.already_engaged": "You are engaged to %s.",
+  "colonymarriage.already_married": "You are married to %s.",
+  "colonymarriage.taken": "%s is already taken.",
+  "colonymarriage.not_your_fiancee": "Give %s an engagement ring first.",
+  "colonymarriage.child": "%s is a child.",
+  "colonymarriage.not_female": "Rings are only for female citizens.",
+  "colonymarriage.not_your_colony": "%s is not in a colony you manage.",
+  "colonymarriage.single": "You are single.",
+  "colonymarriage.broke_up": "You broke up with %s.",
+  "colonymarriage.died": "%s has died. You are single again."
+}
