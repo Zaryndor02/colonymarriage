@@ -171,7 +171,6 @@ public final class Births
 
         child.setSuffix(wife.getTextureSuffix());
         citizens.spawnOrCreateCitizen(child, colony.getWorld(), home.getPosition());
-        child.setHeightModifier(((wife.getHeightModifier() + 1.0) / 2.0 + 1.0) / 2.0 + 0.047 * random.nextGaussian());
         wife.markDirty(0);
         child.markDirty(0);
 
