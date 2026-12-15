@@ -4,9 +4,12 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="colonymarriage"
-version="0.1.0"
+version="0.2.0"
 displayName="Colony Marriage"
-description="Fiance-toi et marie-toi avec une colon MineColonies."
+description="Fiance-toi, marie-toi et fonde une famille avec une colon MineColonies."
+
+[[mixins]]
+config="colonymarriage.mixins.json"
 
 [[dependencies.colonymarriage]]
 modId="neoforge"

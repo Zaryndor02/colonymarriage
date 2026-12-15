@@ -12,5 +12,15 @@
   "colonymarriage.not_your_colony": "%s is not in a colony you manage.",
   "colonymarriage.single": "You are single.",
   "colonymarriage.broke_up": "You broke up with %s.",
-  "colonymarriage.died": "%s has died. You are single again."
+  "colonymarriage.died": "%s has died. You are single again.",
+  "colonymarriage.family.engaged": "%s (engaged)",
+  "colonymarriage.family.married": "%s (married)",
+  "colonymarriage.baby.asked": "%s is expecting a baby! It will be born in a few minutes.",
+  "colonymarriage.baby.already": "%s is already expecting a baby.",
+  "colonymarriage.baby.cooldown": "Wait %s more minute(s) before another baby.",
+  "colonymarriage.baby.no_move_in": "Births are disabled in the colony settings.",
+  "colonymarriage.baby.colony_full": "The colony is full: build more houses.",
+  "colonymarriage.baby.no_bed": "No house has a free bed for a baby.",
+  "colonymarriage.baby.waiting": "%s's baby is waiting for a free bed.",
+  "colonymarriage.baby.born": "%s gave birth to %s!"
 }

@@ -29,9 +29,12 @@ public class ColonyMarriage
         ITEMS.register(modBus);
         modBus.addListener(this::addToCreativeTab);
         modBus.addListener(this::setup);
+        modBus.addListener(MarriageNetwork::register);
 
         NeoForge.EVENT_BUS.addListener(RingInteraction::onInteract);
         NeoForge.EVENT_BUS.addListener(MarriageCommand::register);
+        NeoForge.EVENT_BUS.addListener(MarriageNetwork::onLogin);
+        NeoForge.EVENT_BUS.addListener(Births::onServerTick);
     }
 
     private void setup(final FMLCommonSetupEvent event)

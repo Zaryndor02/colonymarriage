@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "fr.monpote.colonymarriage.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ReproductionMixin"
+  ],
+  "client": [
+    "WindowAccessor",
+    "FamilyWindowMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

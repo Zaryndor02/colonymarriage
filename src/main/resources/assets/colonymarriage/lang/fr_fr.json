@@ -12,5 +12,15 @@
   "colonymarriage.not_your_colony": "%s n'est pas dans une colonie que tu gères.",
   "colonymarriage.single": "Tu es célibataire.",
   "colonymarriage.broke_up": "Tu as rompu avec %s.",
-  "colonymarriage.died": "%s est morte. Tu es de nouveau célibataire."
+  "colonymarriage.died": "%s est morte. Tu es de nouveau célibataire.",
+  "colonymarriage.family.engaged": "%s (fiancés)",
+  "colonymarriage.family.married": "%s (mariés)",
+  "colonymarriage.baby.asked": "%s attend un bébé ! Il naîtra dans quelques minutes.",
+  "colonymarriage.baby.already": "%s attend déjà un bébé.",
+  "colonymarriage.baby.cooldown": "Patiente encore %s minute(s) avant un autre bébé.",
+  "colonymarriage.baby.no_move_in": "Les naissances sont désactivées dans les paramètres de la colonie.",
+  "colonymarriage.baby.colony_full": "La colonie est pleine : construis plus de maisons.",
+  "colonymarriage.baby.no_bed": "Aucune maison n'a de lit libre pour un bébé.",
+  "colonymarriage.baby.waiting": "Le bébé de %s attend un lit libre pour naître.",
+  "colonymarriage.baby.born": "%s a donné naissance à %s !"
 }

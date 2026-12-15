@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /** Clic droit sur une colon avec un anneau en main. */
@@ -24,8 +25,15 @@ public final class RingInteraction
         final ItemStack stack = event.getItemStack();
         final boolean engagement = stack.is(ColonyMarriage.ENGAGEMENT_RING.get());
         final boolean wedding = stack.is(ColonyMarriage.WEDDING_RING.get());
-        if ((!engagement && !wedding) || !(event.getTarget() instanceof AbstractEntityCitizen citizen))
+        final boolean cake = stack.is(Items.CAKE);
+        if ((!engagement && !wedding && !cake) || !(event.getTarget() instanceof AbstractEntityCitizen citizen))
         {
+            return;
+        }
+
+        if (cake)
+        {
+            onCake(event, citizen, stack);
             return;
         }
 
@@ -66,6 +74,41 @@ public final class RingInteraction
         }
     }
 
+    /** Gâteau sur sa femme = un bébé. Sur toute autre colon, MineColonies garde la main. */
+    private static void onCake(final PlayerInteractEvent.EntityInteractSpecific event, final AbstractEntityCitizen citizen,
+      final ItemStack cake)
+    {
+        final boolean wife;
+        if (event.getLevel().isClientSide)
+        {
+            final ClientCouples.Entry entry = ClientCouples.find(event.getLevel().dimension(),
+              citizen.getCitizenColonyHandler().getColonyId(), citizen.getCivilianID());
+            wife = entry != null && entry.married()
+              && entry.player().equals(event.getEntity().getGameProfile().getName());
+        }
+        else if (event.getEntity() instanceof ServerPlayer player && citizen.getCitizenData() != null)
+        {
+            final MarriageData.Couple couple = MarriageData.get(player.server).coupleOf(player.getUUID());
+            wife = couple != null && couple.married() && couple.isWith(citizen.getCitizenData());
+        }
+        else
+        {
+            wife = false;
+        }
+
+        if (!wife)
+        {
+            return;
+        }
+
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+        if (event.getEntity() instanceof ServerPlayer player)
+        {
+            Births.request(player, citizen, citizen.getCitizenData(), cake);
+        }
+    }
+
     private static void engage(final ServerPlayer player, final Entity entity, final ICitizenData data, final ItemStack ring)
     {
         final MarriageData marriages = MarriageData.get(player.server);
@@ -80,7 +123,7 @@ public final class RingInteraction
         }
         else
         {
-            marriages.put(player.getUUID(), data, false);
+            marriages.put(player.getUUID(), data, false, player.getGameProfile().getName());
             celebrate(player, entity, ring, "colonymarriage.engaged", data.getName());
         }
     }
@@ -99,7 +142,7 @@ public final class RingInteraction
         }
         else
         {
-            marriages.put(player.getUUID(), data, true);
+            marriages.put(player.getUUID(), data, true, player.getGameProfile().getName());
             celebrate(player, entity, ring, "colonymarriage.married", data.getName());
         }
     }

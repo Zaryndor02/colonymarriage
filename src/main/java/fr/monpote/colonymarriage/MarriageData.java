@@ -29,13 +29,33 @@ public class MarriageData extends SavedData
 {
     private static final String NAME = ColonyMarriage.MOD_ID;
 
-    public record Couple(ResourceKey<Level> dimension, int colonyId, int citizenId, String name, boolean married)
+    /**
+     * @param birthAt    heure du monde de la naissance attendue, 0 si elle n'attend pas de bébé
+     * @param nextBabyAt heure du monde avant laquelle on ne peut pas demander un autre bébé
+     */
+    public record Couple(ResourceKey<Level> dimension, int colonyId, int citizenId, String name, boolean married,
+                         String playerName, long birthAt, long nextBabyAt)
     {
         boolean isWith(final ICitizen citizen)
         {
             return citizenId == citizen.getId()
               && colonyId == citizen.getColony().getID()
               && dimension.equals(citizen.getColony().getDimension());
+        }
+
+        boolean pregnant()
+        {
+            return birthAt > 0;
+        }
+
+        Couple withBirth(final long newBirthAt, final long newNextBabyAt)
+        {
+            return new Couple(dimension, colonyId, citizenId, name, married, playerName, newBirthAt, newNextBabyAt);
+        }
+
+        Couple withPlayerName(final String newPlayerName)
+        {
+            return new Couple(dimension, colonyId, citizenId, name, married, newPlayerName, birthAt, nextBabyAt);
         }
     }
 
@@ -45,6 +65,12 @@ public class MarriageData extends SavedData
     {
         return server.overworld().getDataStorage()
           .computeIfAbsent(new SavedData.Factory<>(MarriageData::new, MarriageData::load), NAME);
+    }
+
+    /** Copie des couples, pour pouvoir les parcourir pendant qu'on les modifie. */
+    public Map<UUID, Couple> all()
+    {
+        return new HashMap<>(couples);
     }
 
     /** La partenaire du joueur, ou null. Oublie le couple si la colon n'existe plus. */
@@ -74,18 +100,52 @@ public class MarriageData extends SavedData
         return couples.values().stream().anyMatch(couple -> couple.isWith(citizen));
     }
 
-    public void put(final UUID player, final ICitizen citizen, final boolean married)
+    /** Fiançailles ou mariage. Garde la grossesse en cours si c'est la même colon. */
+    public void put(final UUID player, final ICitizen citizen, final boolean married, final String playerName)
     {
+        final Couple old = couples.get(player);
+        final boolean same = old != null && old.isWith(citizen);
         couples.put(player, new Couple(citizen.getColony().getDimension(), citizen.getColony().getID(),
-          citizen.getId(), citizen.getName(), married));
-        setDirty();
+          citizen.getId(), citizen.getName(), married, playerName,
+          same ? old.birthAt() : 0L, same ? old.nextBabyAt() : 0L));
+        changed(true);
     }
 
     public void remove(final UUID player)
     {
         if (couples.remove(player) != null)
         {
-            setDirty();
+            changed(true);
+        }
+    }
+
+    public void setBirth(final UUID player, final long birthAt, final long nextBabyAt)
+    {
+        final Couple couple = couples.get(player);
+        if (couple != null)
+        {
+            couples.put(player, couple.withBirth(birthAt, nextBabyAt));
+            changed(false);
+        }
+    }
+
+    /** Un joueur peut changer de pseudo : on met à jour ce que voient les autres. */
+    public void refreshPlayerName(final UUID player, final String playerName)
+    {
+        final Couple couple = couples.get(player);
+        if (couple != null && !playerName.equals(couple.playerName()))
+        {
+            couples.put(player, couple.withPlayerName(playerName));
+            changed(true);
+        }
+    }
+
+    private void changed(final boolean visible)
+    {
+        setDirty();
+        if (visible)
+        {
+            MarriageNetwork.broadcast(ServerLifecycleHooks.getCurrentServer(), this);
         }
     }
 
@@ -129,12 +189,16 @@ public class MarriageData extends SavedData
             entry.putInt("citizen", couple.citizenId());
             entry.putString("name", couple.name());
             entry.putBoolean("married", couple.married());
+            entry.putString("playerName", couple.playerName());
+            entry.putLong("birthAt", couple.birthAt());
+            entry.putLong("nextBabyAt", couple.nextBabyAt());
             list.add(entry);
         });
         tag.put("couples", list);
         return tag;
     }
 
+    /** Relit aussi les couples de la V0.1, qui n'avaient ni pseudo ni grossesse. */
     private static MarriageData load(final CompoundTag tag, final HolderLookup.Provider registries)
     {
         final MarriageData data = new MarriageData();
@@ -147,7 +211,10 @@ public class MarriageData extends SavedData
               entry.getInt("colony"),
               entry.getInt("citizen"),
               entry.getString("name"),
-              entry.getBoolean("married")));
+              entry.getBoolean("married"),
+              entry.getString("playerName"),
+              entry.getLong("birthAt"),
+              entry.getLong("nextBabyAt")));
         }
         return data;
     }
