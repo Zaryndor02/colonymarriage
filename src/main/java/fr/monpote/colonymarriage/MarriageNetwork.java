@@ -38,6 +38,9 @@ public final class MarriageNetwork
                 buf.writeVarInt(entry.citizen());
                 buf.writeUtf(entry.player());
                 buf.writeBoolean(entry.married());
+                buf.writeFloat(entry.appearance().height());
+                buf.writeFloat(entry.appearance().width());
+                buf.writeFloat(entry.appearance().bust());
             }
         }
 
@@ -47,10 +50,32 @@ public final class MarriageNetwork
             final List<ClientCouples.Entry> list = new ArrayList<>();
             for (int i = 0; i < size; i++)
             {
-                list.add(new ClientCouples.Entry(buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readBoolean()));
+                list.add(new ClientCouples.Entry(buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readBoolean(),
+                  new Appearance(buf.readFloat(), buf.readFloat(), buf.readFloat())));
             }
             return new CouplesPayload(list);
         }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type()
+        {
+            return TYPE;
+        }
+    }
+
+    /** Le joueur envoie les réglages d'apparence de sa femme. */
+    public record AppearancePayload(float height, float width, float bust) implements CustomPacketPayload
+    {
+        public static final Type<AppearancePayload> TYPE =
+          new Type<>(ResourceLocation.fromNamespaceAndPath(ColonyMarriage.MOD_ID, "appearance"));
+
+        public static final StreamCodec<FriendlyByteBuf, AppearancePayload> CODEC = StreamCodec.of(
+          (buf, payload) -> {
+              buf.writeFloat(payload.height);
+              buf.writeFloat(payload.width);
+              buf.writeFloat(payload.bust);
+          },
+          buf -> new AppearancePayload(buf.readFloat(), buf.readFloat(), buf.readFloat()));
 
         @Override
         public Type<? extends CustomPacketPayload> type()
@@ -64,6 +89,13 @@ public final class MarriageNetwork
         final PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(CouplesPayload.TYPE, CouplesPayload.CODEC,
           (payload, context) -> ClientCouples.set(payload.entries()));
+        registrar.playToServer(AppearancePayload.TYPE, AppearancePayload.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player)
+            {
+                MarriageData.get(player.server).setAppearance(player.getUUID(),
+                  new Appearance(payload.height(), payload.width(), payload.bust()));
+            }
+        });
     }
 
     private static CouplesPayload payloadOf(final MarriageData data)
@@ -73,7 +105,7 @@ public final class MarriageNetwork
             if (!couple.playerName().isEmpty())
             {
                 list.add(new ClientCouples.Entry(couple.dimension().location().toString(), couple.colonyId(),
-                  couple.citizenId(), couple.playerName(), couple.married()));
+                  couple.citizenId(), couple.playerName(), couple.married(), couple.appearance()));
             }
         });
         return new CouplesPayload(list);

@@ -22,5 +22,14 @@
   "colonymarriage.baby.colony_full": "La colonie est pleine : construis plus de maisons.",
   "colonymarriage.baby.no_bed": "Aucune maison n'a de lit libre pour un bébé.",
   "colonymarriage.baby.waiting": "Le bébé de %s attend un lit libre pour naître.",
-  "colonymarriage.baby.born": "%s a donné naissance à %s !"
+  "colonymarriage.baby.born": "%s a donné naissance à %s !",
+  "key.colonymarriage.appearance": "Apparence de ta femme",
+  "key.categories.colonymarriage": "Colony Marriage",
+  "colonymarriage.screen.title": "Apparence de %s",
+  "colonymarriage.screen.height": "Taille : %s%%",
+  "colonymarriage.screen.width": "Carrure : %s%%",
+  "colonymarriage.screen.bust": "Poitrine : %s%%",
+  "colonymarriage.screen.reset": "Réinitialiser",
+  "colonymarriage.screen.done": "Terminé",
+  "colonymarriage.screen.look_at_wife": "Regarde ta femme pour changer son apparence."
 }

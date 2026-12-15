@@ -10,7 +10,7 @@ import java.util.Map;
 /** Ce que le client sait des couples (envoyé par le serveur). Aucune classe client ici : sans danger sur un serveur. */
 public final class ClientCouples
 {
-    public record Entry(String dimension, int colony, int citizen, String player, boolean married)
+    public record Entry(String dimension, int colony, int citizen, String player, boolean married, Appearance appearance)
     {
     }
 
@@ -33,6 +33,14 @@ public final class ClientCouples
             map.put(key(entry.dimension(), entry.colony(), entry.citizen()), entry);
         }
         entries = map;
+    }
+
+    /** Changement local immédiat (aperçu pendant que le joueur règle les curseurs). */
+    public static void setLocal(final Entry entry)
+    {
+        final Map<String, Entry> copy = new HashMap<>(entries);
+        copy.put(key(entry.dimension(), entry.colony(), entry.citizen()), entry);
+        entries = copy;
     }
 
     public static Entry find(final ResourceKey<Level> dimension, final int colony, final int citizen)

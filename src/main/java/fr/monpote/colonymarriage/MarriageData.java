@@ -34,7 +34,7 @@ public class MarriageData extends SavedData
      * @param nextBabyAt heure du monde avant laquelle on ne peut pas demander un autre bébé
      */
     public record Couple(ResourceKey<Level> dimension, int colonyId, int citizenId, String name, boolean married,
-                         String playerName, long birthAt, long nextBabyAt)
+                         String playerName, long birthAt, long nextBabyAt, Appearance appearance)
     {
         boolean isWith(final ICitizen citizen)
         {
@@ -50,12 +50,17 @@ public class MarriageData extends SavedData
 
         Couple withBirth(final long newBirthAt, final long newNextBabyAt)
         {
-            return new Couple(dimension, colonyId, citizenId, name, married, playerName, newBirthAt, newNextBabyAt);
+            return new Couple(dimension, colonyId, citizenId, name, married, playerName, newBirthAt, newNextBabyAt, appearance);
         }
 
         Couple withPlayerName(final String newPlayerName)
         {
-            return new Couple(dimension, colonyId, citizenId, name, married, newPlayerName, birthAt, nextBabyAt);
+            return new Couple(dimension, colonyId, citizenId, name, married, newPlayerName, birthAt, nextBabyAt, appearance);
+        }
+
+        Couple withAppearance(final Appearance newAppearance)
+        {
+            return new Couple(dimension, colonyId, citizenId, name, married, playerName, birthAt, nextBabyAt, newAppearance);
         }
     }
 
@@ -107,7 +112,7 @@ public class MarriageData extends SavedData
         final boolean same = old != null && old.isWith(citizen);
         couples.put(player, new Couple(citizen.getColony().getDimension(), citizen.getColony().getID(),
           citizen.getId(), citizen.getName(), married, playerName,
-          same ? old.birthAt() : 0L, same ? old.nextBabyAt() : 0L));
+          same ? old.birthAt() : 0L, same ? old.nextBabyAt() : 0L, same ? old.appearance() : Appearance.DEFAULT));
         changed(true);
     }
 
@@ -127,6 +132,19 @@ public class MarriageData extends SavedData
             couples.put(player, couple.withBirth(birthAt, nextBabyAt));
             changed(false);
         }
+    }
+
+    /** Seule une femme mariée peut être modifiée. Retourne false sinon. */
+    public boolean setAppearance(final UUID player, final Appearance appearance)
+    {
+        final Couple couple = couples.get(player);
+        if (couple == null || !couple.married())
+        {
+            return false;
+        }
+        couples.put(player, couple.withAppearance(appearance.clamped()));
+        changed(true);
+        return true;
     }
 
     /** Un joueur peut changer de pseudo : on met à jour ce que voient les autres. */
@@ -192,13 +210,16 @@ public class MarriageData extends SavedData
             entry.putString("playerName", couple.playerName());
             entry.putLong("birthAt", couple.birthAt());
             entry.putLong("nextBabyAt", couple.nextBabyAt());
+            entry.putFloat("height", couple.appearance().height());
+            entry.putFloat("width", couple.appearance().width());
+            entry.putFloat("bust", couple.appearance().bust());
             list.add(entry);
         });
         tag.put("couples", list);
         return tag;
     }
 
-    /** Relit aussi les couples de la V0.1, qui n'avaient ni pseudo ni grossesse. */
+    /** Relit aussi les couples des versions précédentes, qui n'avaient ni pseudo, ni grossesse, ni apparence. */
     private static MarriageData load(final CompoundTag tag, final HolderLookup.Provider registries)
     {
         final MarriageData data = new MarriageData();
@@ -214,7 +235,10 @@ public class MarriageData extends SavedData
               entry.getBoolean("married"),
               entry.getString("playerName"),
               entry.getLong("birthAt"),
-              entry.getLong("nextBabyAt")));
+              entry.getLong("nextBabyAt"),
+              entry.contains("height")
+                ? new Appearance(entry.getFloat("height"), entry.getFloat("width"), entry.getFloat("bust")).clamped()
+                : Appearance.DEFAULT));
         }
         return data;
     }
